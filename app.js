@@ -87,9 +87,8 @@ function h(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c
 function dist(a, b, c, d) { var R = 6371, r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r, q = Math.sin(x / 2) * Math.sin(x / 2) + Math.cos(a * r) * Math.cos(c * r) * Math.sin(y / 2) * Math.sin(y / 2); return 2 * R * Math.asin(Math.sqrt(q)) }
 function nearest(la, lo) { var b = null; HUBS.forEach(function (x) { var k = dist(la, lo, x[1], x[2]); if (!b || k < b.km) b = { n: x[0], km: Math.round(k) } }); return b }
 function gate() {
-    app.innerHTML = '<section class="card"><h2>Confirm your location to begin</h2><p class="sub">Please allow location access to open the form.</p>' +
-        '<div class="note"><b>Why we need your location:</b> this role is for <b>Delhi NCR</b> only. We use your precise location (latitude and longitude) to shortlist nearby candidates and for background verification. Apply only if you are based in or near Delhi NCR.</div>' +
-        '<div class="note">Your browser will ask for permission. Choose <b>Allow</b>. The form cannot be opened without it. Your location is seen by the hiring team only.</div>' +
+    app.innerHTML = '<section class="card"><h2>Allow location to start</h2><p class="sub">Location access is required to continue.</p>' +
+        '<div class="note">Location access is mandatory to fill this form. We use it for candidate screening and background verification. It is seen only by our hiring team.</div>' +
         (gateErr ? '<div class="err-box" role="alert">' + gateErr + '</div>' : '') +
         '<button class="pri" id="allow">Allow location and continue</button></section>'
 }
@@ -102,6 +101,8 @@ function sendLoc(p) {
 }
 function ask() {
     gateErr = "";
+    if (!window.isSecureContext) { gateErr = "This page is not secure (HTTPS), so the phone blocks location. Open the https:// link of this form."; return gate() }
+    if (/FBAN|FBAV|Instagram|WhatsApp|Snapchat|; wv[)]/i.test(navigator.userAgent)) { gateErr = "You opened this inside an app. Tap the ⋮ or share menu and choose Open in Chrome or Safari, then allow location."; return gate() }
     if (!navigator.geolocation) { gateErr = "This browser does not support location access, so the form cannot be opened. Use a current version of Chrome, Safari, Edge or Firefox."; return gate() }
     var b = document.getElementById("allow"); b.disabled = true; b.textContent = "Waiting for your permission…";
     navigator.geolocation.getCurrentPosition(function (p) {
